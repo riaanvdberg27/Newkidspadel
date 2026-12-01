@@ -1538,12 +1538,13 @@ function InlineBillingPanel({ enrollmentId }: { enrollmentId: number }) {
     const overpaidReason = newStatus === "overpaid"
       ? (overpaidReasonInputs[id] !== undefined ? overpaidReasonInputs[id] : (dbRow?.overpaidReason ?? "")).trim()
       : undefined
-    if (newStatus === "partial" && (!paidCents || paidCents <= 0)) {
-      setApplyError((e) => ({ ...e, [id]: "Enter the adjusted amount for this month." }))
+    const isFullyDiscounted = discountPct >= 100
+    if (newStatus === "partial" && !partialReason && !(isFullyDiscounted && discountReason)) {
+      setApplyError((e) => ({ ...e, [id]: "Add a reason for the partial amount or a reason for the 100% discount." }))
       return
     }
-    if (newStatus === "partial" && !partialReason) {
-      setApplyError((e) => ({ ...e, [id]: "Add a reason for the partial amount." }))
+    if (newStatus === "partial" && !isFullyDiscounted && paidCents == null) {
+      setApplyError((e) => ({ ...e, [id]: "Enter the adjusted amount for this month." }))
       return
     }
     if (newStatus === "overpaid" && (!overpaidCents || overpaidCents <= 0)) {

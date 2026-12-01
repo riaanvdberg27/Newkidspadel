@@ -598,11 +598,13 @@ export async function updateMonthStatus(
     await requireAdmin()
 
     if (status === "partial") {
-      if (!opts?.paidCents || opts.paidCents <= 0) {
-        return { ok: false, error: "Enter the adjusted amount for this month." }
+      if (opts?.paidCents == null || opts.paidCents < 0) {
+        return { ok: false, error: "Enter a valid adjusted amount for this month." }
       }
-      if (!opts.partialReason?.trim()) {
-        return { ok: false, error: "Please give a reason for the partial amount." }
+      const hasPartialReason = Boolean(opts.partialReason?.trim())
+      const hasFullDiscountReason = (opts.discountPct ?? 0) >= 100 && Boolean(opts.discountReason?.trim())
+      if (!hasPartialReason && !hasFullDiscountReason) {
+        return { ok: false, error: "Please give a reason for the partial amount or the 100% discount." }
       }
     }
 
